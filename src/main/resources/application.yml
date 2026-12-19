@@ -1,0 +1,92 @@
+server:
+  port: 8082
+  servlet:
+    context-path: /
+  compression:
+    enabled: true
+    mime-types: application/json,application/xml,text/html,text/xml,text/plain,text/css,application/javascript
+
+spring:
+  application:
+    name: commerce-platform-service
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://127.0.0.1:5432/commerce_db?currentSchema=main_schema&reWriteBatchedInserts=true}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      pool-name: CommerceHikariCP
+      maximum-pool-size: 15
+      minimum-idle: 2
+      idle-timeout: 300000
+      connection-timeout: 20000
+      max-lifetime: 1200000
+
+  redis:
+    enabled: ${SPRING_REDIS_ENABLED:true}
+    host: ${SPRING_REDIS_HOST:127.0.0.1}
+    port: ${SPRING_REDIS_PORT:6379}
+
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    baseline-version: 0
+    schemas: main_schema
+    locations: classpath:db/migration,classpath:db/postgresql
+
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQL10Dialect
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        default_schema: main_schema
+        format_sql: false
+        jdbc:
+          lob:
+            non_contextual_creation: true
+    show-sql: false
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:}
+    expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://127.0.0.1:3000,http://localhost:8082,http://127.0.0.1:8082}
+  catalog:
+    seed-path: ${CATALOG_SEED_PATH:../database/catalog_seed/catalog_seed_5000.json.gz}
+    import-on-startup: ${CATALOG_IMPORT_ON_STARTUP:true}
+    force-reimport: ${CATALOG_FORCE_REIMPORT:false}
+  razorpay:
+    api-url: ${RAZORPAY_API_URL:https://api.razorpay.com/v1/orders}
+    webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:}
+
+solr:
+  enabled: ${SOLR_ENABLED:false}
+  url: ${SOLR_URL:http://localhost:8983/solr/clothing_coll_A}
+
+# Swagger / OpenAPI Configuration
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+
+# Actuator Endpoints for Monitoring & Beans Inspection
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,beans,mappings,env
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    root: INFO
+    com.commerce: DEBUG
+    org.hibernate.SQL: INFO
